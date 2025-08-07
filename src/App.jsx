@@ -35,7 +35,12 @@ function App() {
     distanceMin: '',
     distanceMax: '',
     totalPriceMin: '',
-    totalPriceMax: ''
+    totalPriceMax: '',
+    mileageMin: '',
+    mileageMax: '',
+    titleStatus: '',
+    postedDateMin: '',
+    postedDateMax: ''
   });
   const [sortBy, setSortBy] = useState('price-asc');
   const [showFilters, setShowFilters] = useState(false);
@@ -60,7 +65,12 @@ function App() {
       distanceMin: '',
       distanceMax: '',
       totalPriceMin: '',
-      totalPriceMax: ''
+      totalPriceMax: '',
+      mileageMin: '',
+      mileageMax: '',
+      titleStatus: '',
+      postedDateMin: '',
+      postedDateMax: ''
     });
     setSortBy('price-asc');
     // Animate loading messages
@@ -164,6 +174,26 @@ function App() {
       if (filters.hasVIN && !car.vin) return false;
       // Has shipping filter
       if (filters.hasShipping && !car.shipping_quote) return false;
+      // Mileage filters
+      if (car.mileage) {
+        const mileage = parseInt(car.mileage.replace(/,/g, ''));
+        if (filters.mileageMin && mileage < parseInt(filters.mileageMin)) return false;
+        if (filters.mileageMax && mileage > parseInt(filters.mileageMax)) return false;
+      }
+      // Title status filter
+      if (filters.titleStatus && car.title_status && !car.title_status.toLowerCase().includes(filters.titleStatus.toLowerCase())) return false;
+      // Posted date filters
+      if (car.posted_date) {
+        const postedDate = new Date(car.posted_date);
+        if (filters.postedDateMin) {
+          const minDate = new Date(filters.postedDateMin);
+          if (postedDate < minDate) return false;
+        }
+        if (filters.postedDateMax) {
+          const maxDate = new Date(filters.postedDateMax);
+          if (postedDate > maxDate) return false;
+        }
+      }
       return true;
     });
   };
@@ -207,6 +237,30 @@ function App() {
           const bDist = b.shipping_quote && typeof b.shipping_quote.distance === 'number' ? b.shipping_quote.distance : -Infinity;
           return bDist - aDist;
         });
+      case 'mileage-asc':
+        return sorted.sort((a, b) => {
+          const aMileage = a.mileage ? parseInt(a.mileage.replace(/,/g, '')) : Infinity;
+          const bMileage = b.mileage ? parseInt(b.mileage.replace(/,/g, '')) : Infinity;
+          return aMileage - bMileage;
+        });
+      case 'mileage-desc':
+        return sorted.sort((a, b) => {
+          const aMileage = a.mileage ? parseInt(a.mileage.replace(/,/g, '')) : -Infinity;
+          const bMileage = b.mileage ? parseInt(b.mileage.replace(/,/g, '')) : -Infinity;
+          return bMileage - aMileage;
+        });
+      case 'posted-asc':
+        return sorted.sort((a, b) => {
+          const aDate = a.posted_date ? new Date(a.posted_date) : new Date(0);
+          const bDate = b.posted_date ? new Date(b.posted_date) : new Date(0);
+          return aDate - bDate;
+        });
+      case 'posted-desc':
+        return sorted.sort((a, b) => {
+          const aDate = a.posted_date ? new Date(a.posted_date) : new Date(0);
+          const bDate = b.posted_date ? new Date(b.posted_date) : new Date(0);
+          return bDate - aDate;
+        });
       default:
         return sorted;
     }
@@ -232,7 +286,12 @@ function App() {
       distanceMin: '',
       distanceMax: '',
       totalPriceMin: '',
-      totalPriceMax: ''
+      totalPriceMax: '',
+      mileageMin: '',
+      mileageMax: '',
+      titleStatus: '',
+      postedDateMin: '',
+      postedDateMax: ''
     });
   };
 
@@ -295,6 +354,10 @@ function App() {
                 <option value="make-desc">Make: Z-A</option>
                 <option value="distance-asc">Distance: Closest First</option>
                 <option value="distance-desc">Distance: Farthest First</option>
+                <option value="mileage-asc">Mileage: Low to High</option>
+                <option value="mileage-desc">Mileage: High to Low</option>
+                <option value="posted-asc">Posted: Oldest First</option>
+                <option value="posted-desc">Posted: Newest First</option>
               </select>
             </div>
           </div>
@@ -408,6 +471,57 @@ function App() {
                     onChange={(e) => setFilters({...filters, model: e.target.value})}
                     className="filter-input"
                   />
+                </div>
+
+                <div className="filter-group">
+                  <label>Mileage Range</label>
+                  <div className="price-inputs">
+                    <input
+                      type="number"
+                      placeholder="Min"
+                      value={filters.mileageMin}
+                      onChange={(e) => setFilters({...filters, mileageMin: e.target.value})}
+                      className="filter-input"
+                    />
+                    <span>-</span>
+                    <input
+                      type="number"
+                      placeholder="Max"
+                      value={filters.mileageMax}
+                      onChange={(e) => setFilters({...filters, mileageMax: e.target.value})}
+                      className="filter-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="filter-group">
+                  <label>Title Status</label>
+                  <input
+                    type="text"
+                    placeholder="e.g., clean, salvage"
+                    value={filters.titleStatus}
+                    onChange={(e) => setFilters({...filters, titleStatus: e.target.value})}
+                    className="filter-input"
+                  />
+                </div>
+
+                <div className="filter-group">
+                  <label>Posted Date Range</label>
+                  <div className="date-inputs">
+                    <input
+                      type="date"
+                      value={filters.postedDateMin}
+                      onChange={(e) => setFilters({...filters, postedDateMin: e.target.value})}
+                      className="filter-input"
+                    />
+                    <span>-</span>
+                    <input
+                      type="date"
+                      value={filters.postedDateMax}
+                      onChange={(e) => setFilters({...filters, postedDateMax: e.target.value})}
+                      className="filter-input"
+                    />
+                  </div>
                 </div>
 
                 <div className="filter-group">
@@ -592,6 +706,18 @@ function App() {
                             <span>VIN: {car.vin}</span>
                           </div>
                         )}
+                        {car.mileage && (
+                          <div className="detail-item">
+                            <span className="detail-icon">🛣️</span>
+                            <span>{car.mileage} miles</span>
+                          </div>
+                        )}
+                        {car.title_status && (
+                          <div className="detail-item">
+                            <span className="detail-icon">📋</span>
+                            <span>Title: {car.title_status.trim()}</span>
+                          </div>
+                        )}
                       </div>
                       <p className="card-description">
                         {car.description.slice(0, 120)}{car.description.length > 120 ? '…' : ''}
@@ -695,6 +821,36 @@ function App() {
                       <div className="detail-value">{capitalizeFirstLetter(selectedCar.make)}</div>
                     </div>
                   </div>
+
+                  {selectedCar.mileage && (
+                    <div className="detail-card">
+                      <div className="detail-icon">🛣️</div>
+                      <div className="detail-content">
+                        <div className="detail-label">Mileage</div>
+                        <div className="detail-value">{selectedCar.mileage}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedCar.title_status && (
+                    <div className="detail-card">
+                      <div className="detail-icon">📋</div>
+                      <div className="detail-content">
+                        <div className="detail-label">Title Status</div>
+                        <div className="detail-value">{selectedCar.title_status.trim()}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedCar.posted_date && (
+                    <div className="detail-card">
+                      <div className="detail-icon">📅</div>
+                      <div className="detail-content">
+                        <div className="detail-label">Posted</div>
+                        <div className="detail-value">{new Date(selectedCar.posted_date).toLocaleDateString()}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="modal-description">

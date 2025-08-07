@@ -197,19 +197,22 @@
 }
 
 .price-inputs,
-.year-inputs {
+.year-inputs,
+.date-inputs {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .price-inputs input,
-.year-inputs input {
+.year-inputs input,
+.date-inputs input {
   flex: 1;
 }
 
 .price-inputs span,
-.year-inputs span {
+.year-inputs span,
+.date-inputs span {
   color: #666;
   font-weight: 500;
 }
